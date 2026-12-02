@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Arsam Accounting</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:#172033;background:#f3f5f9}
+    *{box-sizing:border-box} body{margin:0} header{background:#111827;color:white;padding:22px 18px 18px}
+    header h1{font-size:22px;margin:0 0 6px} header p{margin:0;color:#cbd5e1;font-size:13px}
+    main{max-width:760px;margin:auto;padding:14px}
+    .card{background:white;border:1px solid #e5e7eb;border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #0f172a08}
+    h2{font-size:17px;margin:0 0 12px}.muted{color:#64748b;font-size:13px}
+    button,input,select,textarea{font:inherit} button{border:0;border-radius:11px;padding:11px 14px;background:#1d4ed8;color:white;font-weight:600}
+    button.secondary{background:#e2e8f0;color:#172033} button.danger{background:#b91c1c}
+    input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;background:white;margin:5px 0 10px}
+    label{font-size:13px;font-weight:600} .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#f8fafc;border-radius:12px;padding:12px}
+    .stat b{display:block;font-size:18px;margin-top:5px}.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 10px}
+    .tabs button{white-space:nowrap;background:#e2e8f0;color:#334155}.tabs button.active{background:#1d4ed8;color:white}
+    .row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #edf0f4;padding:11px 0}
+    .row:first-child{border-top:0}.row small{display:block;color:#64748b;margin-top:3px}
+    .hidden{display:none!important}.notice{background:#eff6ff;color:#1e40af;padding:11px;border-radius:10px;font-size:13px;line-height:1.7}
+    .warn{background:#fff7ed;color:#9a3412}.actions{display:flex;gap:8px;flex-wrap:wrap}
+    @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<header><h1>Arsam Accounting</h1><p>دفتر حسابداری مغازه موبایل</p></header>
+<main>
+  <section class="card" id="loginCard">
+    <h2>ورود به حساب</h2>
+    <p class="muted">برای ذخیره ابری، با حساب گوگل وارد شوید.</p>
+    <button id="loginBtn">ورود با Google</button>
+    <p id="loginStatus" class="muted"></p>
+  </section>
+  <section id="app" class="hidden">
+    <section class="card">
+      <div class="row" style="border:0;padding-top:0"><div><b id="userName">حساب کاربری</b><small id="syncState">در حال اتصال…</small></div><button class="secondary" id="logoutBtn">خروج</button></div>
+      <div class="stats">
+        <div class="stat">موجودی گوشی‌ها<b id="phoneCount">۰</b></div>
+        <div class="stat">هزینه‌های ثبت‌شده<b id="expenseTotal">۰ افغانی</b></div>
+        <div class="stat">طلب از دیگران<b id="receivableTotal">۰ افغانی</b></div>
+        <div class="stat">بدهی به دیگران<b id="payableTotal">۰ افغانی</b></div>
+      </div>
+    </section>
+    <nav class="tabs">
+      <button class="active" data-tab="phones">گوشی‌ها</button><button data-tab="debts">طلب و بدهی</button><button data-tab="expenses">مصارف</button><button data-tab="sales">فروش‌ها</button>
+    </nav>
+    <section class="card tab" id="phones">
+      <h2>ثبت گوشی / موجودی</h2>
+      <form id="phoneForm">
+        <label>مدل گوشی</label><input name="model" required placeholder="مثلاً iPhone 15 Pro">
+        <div class="grid"><div><label>قیمت خرید (افغانی)</label><input name="buy" type="number" min="0" required></div><div><label>قیمت فروش (افغانی)</label><input name="sell" type="number" min="0"></div></div>
+        <div class="grid"><div><label>IMEI یا شماره سریال</label><input name="imei"></div><div><label>وضعیت</label><select name="status"><option value="موجود">موجود</option><option value="فروخته شد">فروخته شد</option></select></div></div>
+        <button>ثبت گوشی</button>
+      </form><div id="phoneList"></div>
+    </section>
+    <section class="card tab hidden" id="debts">
+      <h2>طلب و بدهی</h2>
+      <form id="debtForm">
+        <label>نام شخص</label><input name="person" required placeholder="نام مشتری یا فروشنده">
+        <div class="grid"><div><label>مبلغ (افغانی)</label><input name="amount" type="number" min="1" required></div><div><label>نوع حساب</label><select name="kind"><option value="طلب">من طلبکارم</option><option value="بدهی">من بدهکارم</option></select></div></div>
+        <label>توضیح</label><input name="note" placeholder="اختیاری">
+        <button>ثبت حساب</button>
+      </form><div id="debtList"></div>
+    </section>
+    <section class="card tab hidden" id="expenses">
+      <h2>مصارف روزانه</h2>
+      <form id="expenseForm">
+        <label>عنوان مصرف</label><input name="title" required placeholder="مثلاً کرایه، غذا، انتقال">
+        <label>مبلغ (افغانی)</label><input name="amount" type="number" min="1" required>
+        <label>تاریخ</label><input name="date" type="date" required>
+        <button>ثبت مصرف</button>
+      </form><div id="expenseList"></div>
+    </section>
+    <section class="card tab hidden" id="sales">
+      <h2>ثبت فروش</h2>
+      <form id="saleForm">
+        <label>مدل گوشی</label><input name="model" required>
+        <div class="grid"><div><label>مبلغ فروش (افغانی)</label><input name="amount" type="number" min="1" required></div><div><label>نام خریدار</label><input name="buyer"></div></div>
+        <label>تاریخ</label><input name="date" type="date" required>
+        <button>ثبت فروش</button>
+      </form><div id="saleList"></div>
+    </section>
+  </section>
+  <section class="card notice warn" id="setupNotice">
+    راه‌اندازی Firebase هنوز انجام نشده است. بعد از آپلود فایل‌ها، باید تنظیمات Web App فایربیس را وارد کنیم تا ورود گوگل و ذخیره ابری فعال شود. تا آن زمان اطلاعاتی ثبت نکنید.
+  </section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// بعداً مقادیر Web App را از Firebase Console در این قسمت جایگزین می‌کنیم.
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("YOUR_"));
+const $ = id => document.getElementById(id);
+const fa = n => Number(n||0).toLocaleString("fa-AF") + " افغانی";
+let auth, db, uid, data={phones:[],debts:[],expenses:[],sales:[]}, unsub=[];
+function showStatus(t){$("loginStatus").textContent=t}
+function dateNow(){return new Date().toISOString().slice(0,10)}
+document.querySelectorAll('input[type=date]').forEach(x=>x.value=dateNow());
+if(!configured){$("loginBtn").disabled=true;showStatus("ابتدا تنظیمات Firebase Web App باید وارد شود.");}
+else {
+ const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+ $("loginBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){showStatus("ورود انجام نشد: "+e.message)}};
+ $("logoutBtn").onclick=()=>signOut(auth);
+ onAuthStateChanged(auth,user=>{
+   unsub.forEach(f=>f());unsub=[];
+   if(!user){$("app").classList.add("hidden");$("loginCard").classList.remove("hidden");return}
+   uid=user.uid;$("loginCard").classList.add("hidden");$("app").classList.remove("hidden");$("setupNotice").classList.add("hidden");
+   $("userName").textContent=user.displayName||user.email;
+   ["phones","debts","expenses","sales"].forEach(k=>{
+     const q=query(collection(db,"users",uid,k),orderBy("createdAt","desc"));
+     unsub.push(onSnapshot(q,s=>{data[k]=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>$("syncState").textContent="خطای همگام‌سازی: "+e.message));
+   });
+   $("syncState").textContent="ذخیره ابری فعال است";
+ });
+ async function save(k,obj){await addDoc(collection(db,"users",uid,k),{...obj,createdAt:serverTimestamp()})}
+ async function remove(k,id){await deleteDoc(doc(db,"users",uid,k,id))}
+ function list(k,target,fn){$(target).innerHTML=data[k].map(x=>`<div class="row"><div><b>${esc(x.model||x.person||x.title)}</b><small>${esc(x.note||x.buyer||x.date||x.status||"")}</small></div><div>${fa(x.amount||x.buy||0)} <button class="danger" data-del="${k}:${x.id}" style="padding:6px 9px;margin-right:5px">×</button></div></div>`).join("")||'<p class="muted">هنوز موردی ثبت نشده است.</p>'}
+ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+ function render(){
+   $("phoneCount").textContent=data.phones.filter(x=>x.status==="موجود").length.toLocaleString("fa-AF");
+   $("expenseTotal").textContent=fa(data.expenses.reduce((a,x)=>a+Number(x.amount||0),0));
+   $("receivableTotal").textContent=fa(data.debts.filter(x=>x.kind==="طلب").reduce((a,x)=>a+Number(x.amount||0),0));
+   $("payableTotal").textContent=fa(data.debts.filter(x=>x.kind==="بدهی").reduce((a,x)=>a+Number(x.amount||0),0));
+   list("phones","phoneList");list("debts","debtList");list("expenses","expenseList");list("sales","saleList");
+ }
+ $("phoneForm").onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);await save("phones",{model:f.get("model"),buy:+f.get("buy"),sell:+f.get("sell"),imei:f.get("imei"),status:f.get("status")});e.target.reset()};
+ $("debtForm").onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);await save("debts",{person:f.get("person"),amount:+f.get("amount"),kind:f.get("kind"),note:f.get("note")});e.target.reset()};
+ $("expenseForm").onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);await save("expenses",{title:f.get("title"),amount:+f.get("amount"),date:f.get("date")});e.target.reset();e.target.date.value=dateNow()};
+ $("saleForm").onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);await save("sales",{model:f.get("model"),amount:+f.get("amount"),buyer:f.get("buyer"),date:f.get("date")});e.target.reset();e.target.date.value=dateNow()};
+ document.addEventListener("click",e=>{let b=e.target.closest("[data-del]");if(b){let [k,id]=b.dataset.del.split(":");if(confirm("این مورد حذف شود؟"))remove(k,id)}});
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab))});
+}
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
